@@ -14,7 +14,10 @@ const openSearch = () => {
 
 // Routes that should hide the SideNav
 const hideSideNavRoutes = ['Portfolio', 'BankingLanding']
-const shouldHideSideNav = computed(() => hideSideNavRoutes.includes(route.name))
+const hideSideNavPaths = ['/', '/banking-landing']
+const shouldHideSideNav = computed(() =>
+  hideSideNavRoutes.includes(route.name) || hideSideNavPaths.includes(route.path)
+)
 
 // Provide openSearch to child components
 provide('openSearch', openSearch)
