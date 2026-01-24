@@ -4,6 +4,11 @@ import Home from '../views/Home.vue'
 const routes = [
   {
     path: '/',
+    name: 'Portfolio',
+    component: () => import('../views/BankingLandingPage.vue')
+  },
+  {
+    path: '/login',
     name: 'Login',
     component: () => import('../views/LoginPage.vue')
   },

@@ -13,7 +13,7 @@ const openSearch = () => {
 }
 
 // Routes that should hide the SideNav
-const hideSideNavRoutes = ['BankingLanding']
+const hideSideNavRoutes = ['Portfolio', 'BankingLanding']
 const shouldHideSideNav = computed(() => hideSideNavRoutes.includes(route.name))
 
 // Provide openSearch to child components
@@ -21,7 +21,7 @@ provide('openSearch', openSearch)
 </script>
 
 <template>
-  <div data-theme="cebuana" class="min-h-screen bg-base-100 text-base-content">
+  <div class="min-h-screen bg-base-100 text-base-content">
     <SideNav v-if="!shouldHideSideNav">
       <router-view />
     </SideNav>
