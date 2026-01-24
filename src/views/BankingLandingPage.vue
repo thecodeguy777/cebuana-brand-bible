@@ -182,6 +182,10 @@
             @mousedown="startDrag($event, 'lawson')"
             @touchstart="startDrag($event, 'lawson')"
           >
+            <!-- Easter Egg Card - Left -->
+            <div v-if="easterEggs.lawson && carouselOffsets.lawson > 300" class="easter-egg-card bg-[#0068B7]">
+              <span class="easter-egg-text">{{ easterEggs.lawson }}</span>
+            </div>
             <div v-for="(img, i) in lawsonImages" :key="'lawson-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-[#0068B7] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
               <img :src="img" :alt="'Lawson ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
               <!-- Selection handles on hover -->
@@ -191,6 +195,10 @@
                 <div class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
                 <div class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
               </div>
+            </div>
+            <!-- Easter Egg Card - Right -->
+            <div v-if="easterEggs.lawson && carouselOffsets.lawson < -300" class="easter-egg-card bg-[#0068B7]">
+              <span class="easter-egg-text">{{ easterEggs.lawson }}</span>
             </div>
           </div>
         </div>
@@ -268,6 +276,9 @@
             @mousedown="startDrag($event, 'torrent')"
             @touchstart="startDrag($event, 'torrent')"
           >
+            <div v-if="easterEggs.torrent && carouselOffsets.torrent > 300" class="easter-egg-card bg-gradient-to-br from-[#7BC4A8] to-[#4A9A7C]">
+              <span class="easter-egg-text">{{ easterEggs.torrent }}</span>
+            </div>
             <div v-for="(img, i) in torrentImages" :key="'torrent-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#7BC4A8] to-[#4A9A7C] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
               <img :src="img" :alt="'Torrent ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
               <!-- Selection handles -->
@@ -279,6 +290,9 @@
                 <div class="absolute top-1/2 -left-1.5 w-3 h-3 bg-[#00FFFF] -translate-y-1/2"></div>
                 <div class="absolute top-1/2 -right-1.5 w-3 h-3 bg-[#00FFFF] -translate-y-1/2"></div>
               </div>
+            </div>
+            <div v-if="easterEggs.torrent && carouselOffsets.torrent < -300" class="easter-egg-card bg-gradient-to-br from-[#7BC4A8] to-[#4A9A7C]">
+              <span class="easter-egg-text">{{ easterEggs.torrent }}</span>
             </div>
           </div>
         </div>
@@ -352,6 +366,9 @@
             @mousedown="startDrag($event, 'idim')"
             @touchstart="startDrag($event, 'idim')"
           >
+            <div v-if="easterEggs.idim && carouselOffsets.idim > 300" class="easter-egg-card bg-gradient-to-br from-[#F8B4C4] to-[#E88FA0]">
+              <span class="easter-egg-text">{{ easterEggs.idim }}</span>
+            </div>
             <div v-for="(img, i) in idimImages" :key="'idim-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#F8B4C4] to-[#E88FA0] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
               <img :src="img" :alt="'IDIM ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
               <!-- Anchor points on hover -->
@@ -362,6 +379,9 @@
                 <div class="absolute bottom-0 right-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
                 <div class="absolute top-0 left-1/2 w-2 h-2 bg-[#E88FA0] rounded-full -translate-x-1/2"></div>
               </div>
+            </div>
+            <div v-if="easterEggs.idim && carouselOffsets.idim < -300" class="easter-egg-card bg-gradient-to-br from-[#F8B4C4] to-[#E88FA0]">
+              <span class="easter-egg-text">{{ easterEggs.idim }}</span>
             </div>
           </div>
         </div>
@@ -451,6 +471,9 @@
             @mousedown="startDrag($event, 'bacsilog')"
             @touchstart="startDrag($event, 'bacsilog')"
           >
+            <div v-if="easterEggs.bacsilog && carouselOffsets.bacsilog > 300" class="easter-egg-card bg-gradient-to-br from-[#C41E3A] to-[#8B0000]">
+              <span class="easter-egg-text">{{ easterEggs.bacsilog }}</span>
+            </div>
             <div v-for="(img, i) in bacsilogImages" :key="'bacsilog-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#C41E3A] to-[#8B0000] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
               <img :src="img" :alt="'Bacsilog ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
               <!-- Crop marks on hover -->
@@ -464,6 +487,9 @@
                 <div class="absolute bottom-4 -left-2 w-4 h-px bg-[#C41E3A]"></div>
                 <div class="absolute bottom-4 -right-2 w-4 h-px bg-[#C41E3A]"></div>
               </div>
+            </div>
+            <div v-if="easterEggs.bacsilog && carouselOffsets.bacsilog < -300" class="easter-egg-card bg-gradient-to-br from-[#C41E3A] to-[#8B0000]">
+              <span class="easter-egg-text">{{ easterEggs.bacsilog }}</span>
             </div>
           </div>
         </div>
@@ -556,10 +582,16 @@
             @mousedown="startDrag($event, 'sunshine')"
             @touchstart="startDrag($event, 'sunshine')"
           >
+            <div v-if="easterEggs.sunshine && carouselOffsets.sunshine > 300" class="easter-egg-card bg-gradient-to-br from-[#FFD93D] to-[#FF914D]">
+              <span class="easter-egg-text">{{ easterEggs.sunshine }}</span>
+            </div>
             <div v-for="(img, i) in sunshineImages" :key="'sunshine-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#FFD93D] to-[#FF914D] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
               <img :src="img" :alt="'Sunshine ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
               <!-- Bounding box on hover -->
               <div class="absolute inset-2 border border-dashed border-[#FF914D] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none rounded-xl"></div>
+            </div>
+            <div v-if="easterEggs.sunshine && carouselOffsets.sunshine < -300" class="easter-egg-card bg-gradient-to-br from-[#FFD93D] to-[#FF914D]">
+              <span class="easter-egg-text">{{ easterEggs.sunshine }}</span>
             </div>
           </div>
         </div>
@@ -670,6 +702,9 @@
             @mousedown="startDrag($event, 'harvest')"
             @touchstart="startDrag($event, 'harvest')"
           >
+            <div v-if="easterEggs.harvest && carouselOffsets.harvest > 300" class="easter-egg-card bg-gradient-to-br from-[#8B4513] to-[#D2691E]">
+              <span class="easter-egg-text">{{ easterEggs.harvest }}</span>
+            </div>
             <div v-for="(img, i) in harvestImages" :key="'harvest-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#8B4513] to-[#D2691E] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
               <img :src="img" :alt="'Australia Harvest ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
               <!-- Photo frame on hover -->
@@ -680,6 +715,9 @@
                 <div class="absolute bottom-5 left-5 w-6 h-6 border-b-2 border-l-2 border-white rounded-bl-lg"></div>
                 <div class="absolute bottom-5 right-5 w-6 h-6 border-b-2 border-r-2 border-white rounded-br-lg"></div>
               </div>
+            </div>
+            <div v-if="easterEggs.harvest && carouselOffsets.harvest < -300" class="easter-egg-card bg-gradient-to-br from-[#8B4513] to-[#D2691E]">
+              <span class="easter-egg-text">{{ easterEggs.harvest }}</span>
             </div>
           </div>
         </div>
@@ -727,12 +765,18 @@
             @mousedown="startDrag($event, 'cebuana')"
             @touchstart="startDrag($event, 'cebuana')"
           >
+            <div v-if="easterEggs.cebuana && carouselOffsets.cebuana > 300" class="easter-egg-card bg-gradient-to-br from-[#E94B35] to-[#003366]">
+              <span class="easter-egg-text">{{ easterEggs.cebuana }}</span>
+            </div>
             <div v-for="(img, i) in cebuanaImages" :key="'cebuana-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#E94B35] to-[#003366] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
               <img :src="img" :alt="'Cebuana Lhuillier ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
               <!-- Brand frame on hover -->
               <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                 <div class="absolute inset-3 border-2 border-[#FFD700] rounded-xl"></div>
               </div>
+            </div>
+            <div v-if="easterEggs.cebuana && carouselOffsets.cebuana < -300" class="easter-egg-card bg-gradient-to-br from-[#E94B35] to-[#003366]">
+              <span class="easter-egg-text">{{ easterEggs.cebuana }}</span>
             </div>
           </div>
         </div>
@@ -1262,6 +1306,59 @@ const carouselOffsets = ref({
   cebuana: 0
 })
 
+// Easter egg messages
+const easterEggs = ref({
+  lawson: '',
+  torrent: '',
+  idim: '',
+  bacsilog: '',
+  sunshine: '',
+  harvest: '',
+  cebuana: ''
+})
+
+// Fun messages for each direction
+const easterEggMessages = {
+  left: [
+    "Whoa there, time traveler! No designs before this.",
+    "You've hit the artboard boundary!",
+    "Nothing here but empty canvas...",
+    "Ctrl+Z won't help you here!",
+    "The void stares back. Creatively.",
+    "Error 404: More designs not found",
+    "You've unlocked: Designer's Block!",
+  ],
+  right: [
+    "That's a wrap! Like a burrito of creativity.",
+    "You've seen it all! Now hire me?",
+    "End of the line, design detective!",
+    "Plot twist: there's no more designs!",
+    "You scrolled so far, you found this Easter egg!",
+    "Achievement unlocked: Scroll Master!",
+    "The end. Or is it? (It is.)",
+  ]
+}
+
+// Get random message
+const getRandomMessage = (direction) => {
+  const messages = easterEggMessages[direction]
+  return messages[Math.floor(Math.random() * messages.length)]
+}
+
+// Check bounds and show easter eggs
+const checkEasterEgg = (carouselName, imageCount) => {
+  const offset = carouselOffsets.value[carouselName]
+  const maxRight = (imageCount - 1) * 520 // approximate max scroll
+
+  if (offset > 400) {
+    easterEggs.value[carouselName] = getRandomMessage('left')
+  } else if (offset < -maxRight) {
+    easterEggs.value[carouselName] = getRandomMessage('right')
+  } else {
+    easterEggs.value[carouselName] = ''
+  }
+}
+
 // Drag state
 const isDragging = ref(false)
 const dragStart = ref({ x: 0, carousel: '' })
@@ -1291,9 +1388,21 @@ const endDrag = () => {
 }
 
 // Arrow navigation (scroll by ~500px per click)
+// Image counts for each carousel
+const imageCounts = {
+  lawson: 6,
+  torrent: 6,
+  idim: 6,
+  bacsilog: 8,
+  sunshine: 6,
+  harvest: 6,
+  cebuana: 6
+}
+
 const scrollCarousel = (carouselName, direction) => {
   const scrollAmount = 520
   carouselOffsets.value[carouselName] += direction * scrollAmount
+  checkEasterEgg(carouselName, imageCounts[carouselName])
 }
 
 // Project Images
@@ -1446,6 +1555,45 @@ onUnmounted(() => {
 
 .group\/carousel:hover .carousel-arrow {
   opacity: 1;
+}
+
+/* Easter Egg Cards - Nike Bold Style */
+.easter-egg-card {
+  flex-shrink: 0;
+  width: 288px; /* w-72 */
+  aspect-ratio: 3/4;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .easter-egg-card {
+    width: 384px; /* sm:w-96 */
+    border-radius: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .easter-egg-card {
+    width: 500px; /* md:w-[500px] */
+    border-radius: 1.5rem;
+  }
+}
+
+.easter-egg-text {
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: white;
+  text-align: center;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  transform: scaleY(1.2) scaleX(0.9);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
 }
 
 /* Playful text effect */
