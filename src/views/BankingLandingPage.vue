@@ -171,7 +171,7 @@
           :style="{ transform: `translateX(${-scrollOffset * 0.5 + 300}px)` }"
         >
           <div v-for="(img, i) in lawsonImages" :key="'lawson-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-[#0068B7] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Lawson ' + (i+1)" class="w-full h-full object-cover" />
+            <img :src="img" :alt="'Lawson ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
             <!-- Selection handles on hover -->
             <div class="absolute inset-0 border-2 border-[#0068B7] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
               <div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
@@ -247,7 +247,7 @@
           :style="{ transform: `translateX(${scrollOffset * 0.5 - 1500}px)` }"
         >
           <div v-for="(img, i) in torrentImages" :key="'torrent-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#7BC4A8] to-[#4A9A7C] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Torrent ' + (i+1)" class="w-full h-full object-cover" />
+            <img :src="img" :alt="'Torrent ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
             <!-- Selection handles -->
             <div class="absolute inset-0 border-2 border-[#00FFFF] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
               <div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-[#00FFFF]"></div>
@@ -321,7 +321,7 @@
           :style="{ transform: `translateX(${-scrollOffset * 0.5 + 800}px)` }"
         >
           <div v-for="(img, i) in idimImages" :key="'idim-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#F8B4C4] to-[#E88FA0] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'IDIM ' + (i+1)" class="w-full h-full object-cover" />
+            <img :src="img" :alt="'IDIM ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
             <!-- Anchor points on hover -->
             <div class="absolute inset-4 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
               <div class="absolute top-0 left-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
@@ -410,7 +410,7 @@
           :style="{ transform: `translateX(${scrollOffset * 0.5 - 2200}px)` }"
         >
           <div v-for="(img, i) in bacsilogImages" :key="'bacsilog-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#C41E3A] to-[#8B0000] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Bacsilog ' + (i+1)" class="w-full h-full object-cover" />
+            <img :src="img" :alt="'Bacsilog ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
             <!-- Crop marks on hover -->
             <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
               <div class="absolute -top-2 left-4 w-px h-4 bg-[#C41E3A]"></div>
@@ -505,7 +505,7 @@
           :style="{ transform: `translateX(${-scrollOffset * 0.5 + 1300}px)` }"
         >
           <div v-for="(img, i) in sunshineImages" :key="'sunshine-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#FFD93D] to-[#FF914D] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Sunshine ' + (i+1)" class="w-full h-full object-cover" />
+            <img :src="img" :alt="'Sunshine ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
             <!-- Bounding box on hover -->
             <div class="absolute inset-2 border border-dashed border-[#FF914D] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none rounded-xl"></div>
           </div>
@@ -609,7 +609,7 @@
           :style="{ transform: `translateX(${scrollOffset * 0.5 - 2900}px)` }"
         >
           <div v-for="(img, i) in harvestImages" :key="'harvest-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#8B4513] to-[#D2691E] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Australia Harvest ' + (i+1)" class="w-full h-full object-cover" />
+            <img :src="img" :alt="'Australia Harvest ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
             <!-- Photo frame on hover -->
             <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
               <div class="absolute inset-3 border-2 border-white/50 rounded-xl"></div>
@@ -692,7 +692,7 @@
                 </div>
                 <!-- Browser Content -->
                 <div class="aspect-[16/10] bg-[#1E1E1E] relative overflow-hidden">
-                  <img src="/projects/websites/secretrecipe.png" alt="Secret Recipe PH Website" class="w-full h-full object-cover object-top" />
+                  <img src="/projects/websites/secretrecipe.png" alt="Secret Recipe PH Website" class="w-full h-full object-cover object-top" loading="lazy" />
                 </div>
               </div>
             </a>
@@ -722,7 +722,7 @@
                 </div>
                 <!-- Browser Content -->
                 <div class="aspect-[16/10] bg-[#1E1E1E] relative overflow-hidden">
-                  <img src="/projects/websites/elpolloloco.png" alt="El Pollo Loco PH Website" class="w-full h-full object-cover object-top" />
+                  <img src="/projects/websites/elpolloloco.png" alt="El Pollo Loco PH Website" class="w-full h-full object-cover object-top" loading="lazy" />
                 </div>
               </div>
             </a>
@@ -752,7 +752,7 @@
                 </div>
                 <!-- Browser Content -->
                 <div class="aspect-[16/10] bg-[#1E1E1E] relative overflow-hidden">
-                  <img src="/projects/websites/datafil.png" alt="Datafil Website" class="w-full h-full object-cover object-top" />
+                  <img src="/projects/websites/datafil.png" alt="Datafil Website" class="w-full h-full object-cover object-top" loading="lazy" />
                 </div>
               </div>
             </a>
