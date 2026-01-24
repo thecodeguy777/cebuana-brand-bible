@@ -502,7 +502,7 @@
         </div>
         <div
           class="carousel-track flex gap-4 sm:gap-6"
-          :style="{ transform: `translateX(${-scrollOffset * 0.5 + 1300}px)` }"
+          :style="{ transform: `translateX(${-scrollOffset * 0.5 + 2000}px)` }"
         >
           <div v-for="(img, i) in sunshineImages" :key="'sunshine-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#FFD93D] to-[#FF914D] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
             <img :src="img" :alt="'Sunshine ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
@@ -606,7 +606,7 @@
         </div>
         <div
           class="carousel-track flex gap-4 sm:gap-6"
-          :style="{ transform: `translateX(${scrollOffset * 0.5 - 2900}px)` }"
+          :style="{ transform: `translateX(${scrollOffset * 0.5 - 2400}px)` }"
         >
           <div v-for="(img, i) in harvestImages" :key="'harvest-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#8B4513] to-[#D2691E] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
             <img :src="img" :alt="'Australia Harvest ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
