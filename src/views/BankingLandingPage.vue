@@ -1233,8 +1233,8 @@
       </div>
 
       <div class="max-w-3xl mx-auto text-center relative z-10">
-        <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-6 playful-text">
-          Let's Work Together
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-6 playful-text font-mono">
+          <span>{{ typingText }}</span><span class="typing-cursor">|</span>
         </h2>
         <p class="text-white/80 text-base sm:text-lg mb-8 max-w-xl mx-auto">
           Have a project in mind? I'd love to hear about it. Let's create something amazing together.
@@ -1294,6 +1294,60 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 const isScrolled = ref(false)
 const scrollOffset = ref(0)
+
+// Typing animation for "Let's Work Together"
+const typingText = ref('')
+const typingPhrases = [
+  "Let's Work Together",
+  "Let's Work Together!",
+  "Let's Work, Together",
+  "Let's Work... Together?",
+  "Let's Work Together!!",
+  "Lets Work Together",
+  "Let's Work 2gether",
+  "Let's WORK Together",
+  "Let's Work Togetha",
+  "Let's Work Together :)",
+  "Let's Work 2-gether!",
+  "Lets Work, Together!",
+  "Let's Workkkk Together",
+  "Let's Work Together <3",
+  "Let's Work Together!!!",
+]
+let typingIndex = 0
+let charIndex = 0
+let isDeleting = false
+let typingTimeout = null
+
+const typeText = () => {
+  const currentPhrase = typingPhrases[typingIndex]
+
+  if (!isDeleting) {
+    // Typing
+    typingText.value = currentPhrase.substring(0, charIndex + 1)
+    charIndex++
+
+    if (charIndex === currentPhrase.length) {
+      // Pause at end before deleting
+      isDeleting = true
+      typingTimeout = setTimeout(typeText, 2000)
+      return
+    }
+  } else {
+    // Deleting
+    typingText.value = currentPhrase.substring(0, charIndex - 1)
+    charIndex--
+
+    if (charIndex === 0) {
+      isDeleting = false
+      typingIndex = (typingIndex + 1) % typingPhrases.length
+    }
+  }
+
+  // Random speed for natural feel
+  const speed = isDeleting ? 50 + Math.random() * 30 : 80 + Math.random() * 50
+  typingTimeout = setTimeout(typeText, speed)
+}
 
 // Manual carousel offsets (for drag and arrow navigation)
 const carouselOffsets = ref({
@@ -1480,6 +1534,9 @@ const handleScroll = () => {
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
 
+  // Start typing animation
+  typeText()
+
   // Drag event listeners
   window.addEventListener('mousemove', onDrag)
   window.addEventListener('mouseup', endDrag)
@@ -1514,6 +1571,7 @@ onUnmounted(() => {
   window.removeEventListener('touchmove', onDrag)
   window.removeEventListener('touchend', endDrag)
   window.removeEventListener('scroll', handleScroll)
+  if (typingTimeout) clearTimeout(typingTimeout)
 })
 </script>
 
@@ -1595,6 +1653,17 @@ onUnmounted(() => {
   letter-spacing: -0.03em;
   transform: scaleY(1.2) scaleX(0.9);
   text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* Typing cursor animation */
+.typing-cursor {
+  animation: blink 0.7s infinite;
+  font-weight: 100;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
 }
 
 /* Playful text effect */
