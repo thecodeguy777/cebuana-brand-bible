@@ -622,6 +622,49 @@
         </div>
       </div>
 
+      <!-- Project 7 - Cebuana Lhuillier (scrolls left) -->
+      <div class="min-h-screen flex flex-col justify-center py-12 bg-[#FFF5E6] relative overflow-hidden">
+        <!-- Brand guidelines decoration -->
+        <div class="absolute right-10 top-20 bg-[#2C2C2C] rounded-lg p-3 shadow-2xl z-20 hidden lg:block">
+          <div class="text-[10px] text-[#888] mb-2">BRAND COLORS</div>
+          <div class="flex gap-2 mb-2">
+            <div class="w-8 h-8 rounded" style="background: #E94B35;"></div>
+            <div class="w-8 h-8 rounded" style="background: #003366;"></div>
+            <div class="w-8 h-8 rounded" style="background: #FFD700;"></div>
+          </div>
+          <div class="text-[9px] text-[#666] font-mono">
+            <div>#E94B35</div>
+            <div>#003366</div>
+            <div>#FFD700</div>
+          </div>
+        </div>
+
+        <!-- Grid pattern -->
+        <div class="absolute inset-0 opacity-[0.02] pointer-events-none" style="background-image: linear-gradient(#E94B35 1px, transparent 1px), linear-gradient(90deg, #E94B35 1px, transparent 1px); background-size: 60px 60px;"></div>
+
+        <!-- Artboard label -->
+        <div class="absolute top-10 left-10 text-xs font-mono text-[#E94B35]/40 z-20">
+          cebuana-campaign-2024
+        </div>
+
+        <div class="mb-8 px-6 sm:px-12 relative z-10">
+          <h3 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#E94B35] mb-2">Cebuana Lhuillier</h3>
+          <p class="text-[#E94B35]/60 text-base sm:text-lg">Banking • Campaign • Social Media</p>
+        </div>
+        <div
+          class="carousel-track flex gap-4 sm:gap-6"
+          :style="{ transform: `translateX(${-scrollOffset * 0.5 + 2500}px)` }"
+        >
+          <div v-for="(img, i) in cebuanaImages" :key="'cebuana-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#E94B35] to-[#003366] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
+            <img :src="img" :alt="'Cebuana Lhuillier ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
+            <!-- Brand frame on hover -->
+            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+              <div class="absolute inset-3 border-2 border-[#FFD700] rounded-xl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- View More CTA -->
       <div class="py-20 bg-[#E8F0FE] text-center px-4 sm:px-6">
         <a href="https://behance.net/maryrudica" target="_blank" class="btn btn-lg bg-[#5B7FC4] text-white border-0 rounded-full px-10 hover:bg-[#4A6EB3] gap-2">
@@ -1179,6 +1222,15 @@ const harvestImages = [
   '/projects/harvest/gym-locker.jpg',
   '/projects/harvest/my-workout-buddy.jpg',
   '/projects/harvest/Oats-for-bfast.jpg'
+]
+
+const cebuanaImages = [
+  '/projects/cebuana/atram.jpg',
+  '/projects/cebuana/cebyahemazing.jpg',
+  '/projects/cebuana/instant-grat.jpg',
+  '/projects/cebuana/ipon-moves-1.jpg',
+  '/projects/cebuana/ipon-moves-2.jpg',
+  '/projects/cebuana/ipon-moves-3.jpg'
 ]
 
 const bacsilogImages = [
