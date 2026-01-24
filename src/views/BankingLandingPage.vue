@@ -166,18 +166,31 @@
           <h3 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#0068B7] mb-2">Lawson PH</h3>
           <p class="text-[#5B7FC4]/70 text-base sm:text-lg">F&B • Retail • Social Media</p>
         </div>
-        <div
-          class="carousel-track flex gap-4 sm:gap-6 pl-10"
-          :style="{ transform: `translateX(${-scrollOffset * 0.5 + 300}px)` }"
-        >
-          <div v-for="(img, i) in lawsonImages" :key="'lawson-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-[#0068B7] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Lawson ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
-            <!-- Selection handles on hover -->
-            <div class="absolute inset-0 border-2 border-[#0068B7] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
-              <div class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
-              <div class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
-              <div class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
+        <div class="relative group/carousel">
+          <!-- Left Arrow -->
+          <button @click="scrollCarousel('lawson', 1)" class="carousel-arrow carousel-arrow-left">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <!-- Right Arrow -->
+          <button @click="scrollCarousel('lawson', -1)" class="carousel-arrow carousel-arrow-right">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div
+            class="carousel-track flex gap-4 sm:gap-6 pl-10 cursor-grab active:cursor-grabbing"
+            :class="{ 'pointer-events-none': isDragging }"
+            :style="{ transform: `translateX(${-scrollOffset * 0.5 + 300 + carouselOffsets.lawson}px)` }"
+            @mousedown="startDrag($event, 'lawson')"
+            @touchstart="startDrag($event, 'lawson')"
+          >
+            <div v-for="(img, i) in lawsonImages" :key="'lawson-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-[#0068B7] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
+              <img :src="img" :alt="'Lawson ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
+              <!-- Selection handles on hover -->
+              <div class="absolute inset-0 border-2 border-[#0068B7] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                <div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
+                <div class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
+                <div class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
+                <div class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#0068B7]"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -242,20 +255,30 @@
           <h3 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#4A9A7C] mb-2">Torrent Cosmeceuticals</h3>
           <p class="text-gray-500 text-base sm:text-lg">Branding • Packaging • Social Media</p>
         </div>
-        <div
-          class="carousel-track flex gap-4 sm:gap-6"
-          :style="{ transform: `translateX(${scrollOffset * 0.5 - 1500}px)` }"
-        >
-          <div v-for="(img, i) in torrentImages" :key="'torrent-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#7BC4A8] to-[#4A9A7C] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Torrent ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
-            <!-- Selection handles -->
-            <div class="absolute inset-0 border-2 border-[#00FFFF] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-[#00FFFF]"></div>
-              <div class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#00FFFF]"></div>
-              <div class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-[#00FFFF]"></div>
-              <div class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-[#00FFFF]"></div>
-              <div class="absolute top-1/2 -left-1.5 w-3 h-3 bg-[#00FFFF] -translate-y-1/2"></div>
-              <div class="absolute top-1/2 -right-1.5 w-3 h-3 bg-[#00FFFF] -translate-y-1/2"></div>
+        <div class="relative group/carousel">
+          <button @click="scrollCarousel('torrent', 1)" class="carousel-arrow carousel-arrow-left">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button @click="scrollCarousel('torrent', -1)" class="carousel-arrow carousel-arrow-right">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div
+            class="carousel-track flex gap-4 sm:gap-6 cursor-grab active:cursor-grabbing"
+            :style="{ transform: `translateX(${scrollOffset * 0.5 - 1500 + carouselOffsets.torrent}px)` }"
+            @mousedown="startDrag($event, 'torrent')"
+            @touchstart="startDrag($event, 'torrent')"
+          >
+            <div v-for="(img, i) in torrentImages" :key="'torrent-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#7BC4A8] to-[#4A9A7C] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
+              <img :src="img" :alt="'Torrent ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
+              <!-- Selection handles -->
+              <div class="absolute inset-0 border-2 border-[#00FFFF] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                <div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-[#00FFFF]"></div>
+                <div class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#00FFFF]"></div>
+                <div class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-[#00FFFF]"></div>
+                <div class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-[#00FFFF]"></div>
+                <div class="absolute top-1/2 -left-1.5 w-3 h-3 bg-[#00FFFF] -translate-y-1/2"></div>
+                <div class="absolute top-1/2 -right-1.5 w-3 h-3 bg-[#00FFFF] -translate-y-1/2"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -316,19 +339,29 @@
           <h3 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#E88FA0] mb-2">IDIM DIY Bakery</h3>
           <p class="text-[#E88FA0]/60 text-base sm:text-lg">F&B • Menu Design • Social Media</p>
         </div>
-        <div
-          class="carousel-track flex gap-4 sm:gap-6"
-          :style="{ transform: `translateX(${-scrollOffset * 0.5 + 800}px)` }"
-        >
-          <div v-for="(img, i) in idimImages" :key="'idim-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#F8B4C4] to-[#E88FA0] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'IDIM ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
-            <!-- Anchor points on hover -->
-            <div class="absolute inset-4 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <div class="absolute top-0 left-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
-              <div class="absolute top-0 right-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
-              <div class="absolute bottom-0 left-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
-              <div class="absolute bottom-0 right-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
-              <div class="absolute top-0 left-1/2 w-2 h-2 bg-[#E88FA0] rounded-full -translate-x-1/2"></div>
+        <div class="relative group/carousel">
+          <button @click="scrollCarousel('idim', 1)" class="carousel-arrow carousel-arrow-left">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button @click="scrollCarousel('idim', -1)" class="carousel-arrow carousel-arrow-right">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div
+            class="carousel-track flex gap-4 sm:gap-6 cursor-grab active:cursor-grabbing"
+            :style="{ transform: `translateX(${-scrollOffset * 0.5 + 800 + carouselOffsets.idim}px)` }"
+            @mousedown="startDrag($event, 'idim')"
+            @touchstart="startDrag($event, 'idim')"
+          >
+            <div v-for="(img, i) in idimImages" :key="'idim-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#F8B4C4] to-[#E88FA0] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
+              <img :src="img" :alt="'IDIM ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
+              <!-- Anchor points on hover -->
+              <div class="absolute inset-4 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                <div class="absolute top-0 left-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
+                <div class="absolute top-0 right-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
+                <div class="absolute bottom-0 left-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
+                <div class="absolute bottom-0 right-0 w-2 h-2 bg-white border border-[#E88FA0] rounded-full"></div>
+                <div class="absolute top-0 left-1/2 w-2 h-2 bg-[#E88FA0] rounded-full -translate-x-1/2"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -405,22 +438,32 @@
           <h3 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#C41E3A] mb-2">Ate Rica's Bacsilog</h3>
           <p class="text-[#C41E3A]/50 text-base sm:text-lg">Packaging • Corporate • Print</p>
         </div>
-        <div
-          class="carousel-track flex gap-4 sm:gap-6"
-          :style="{ transform: `translateX(${scrollOffset * 0.5 - 2200}px)` }"
-        >
-          <div v-for="(img, i) in bacsilogImages" :key="'bacsilog-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#C41E3A] to-[#8B0000] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Bacsilog ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
-            <!-- Crop marks on hover -->
-            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <div class="absolute -top-2 left-4 w-px h-4 bg-[#C41E3A]"></div>
-              <div class="absolute -top-2 right-4 w-px h-4 bg-[#C41E3A]"></div>
-              <div class="absolute -bottom-2 left-4 w-px h-4 bg-[#C41E3A]"></div>
-              <div class="absolute -bottom-2 right-4 w-px h-4 bg-[#C41E3A]"></div>
-              <div class="absolute top-4 -left-2 w-4 h-px bg-[#C41E3A]"></div>
-              <div class="absolute top-4 -right-2 w-4 h-px bg-[#C41E3A]"></div>
-              <div class="absolute bottom-4 -left-2 w-4 h-px bg-[#C41E3A]"></div>
-              <div class="absolute bottom-4 -right-2 w-4 h-px bg-[#C41E3A]"></div>
+        <div class="relative group/carousel">
+          <button @click="scrollCarousel('bacsilog', 1)" class="carousel-arrow carousel-arrow-left">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button @click="scrollCarousel('bacsilog', -1)" class="carousel-arrow carousel-arrow-right">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div
+            class="carousel-track flex gap-4 sm:gap-6 cursor-grab active:cursor-grabbing"
+            :style="{ transform: `translateX(${scrollOffset * 0.5 - 2200 + carouselOffsets.bacsilog}px)` }"
+            @mousedown="startDrag($event, 'bacsilog')"
+            @touchstart="startDrag($event, 'bacsilog')"
+          >
+            <div v-for="(img, i) in bacsilogImages" :key="'bacsilog-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#C41E3A] to-[#8B0000] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
+              <img :src="img" :alt="'Bacsilog ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
+              <!-- Crop marks on hover -->
+              <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                <div class="absolute -top-2 left-4 w-px h-4 bg-[#C41E3A]"></div>
+                <div class="absolute -top-2 right-4 w-px h-4 bg-[#C41E3A]"></div>
+                <div class="absolute -bottom-2 left-4 w-px h-4 bg-[#C41E3A]"></div>
+                <div class="absolute -bottom-2 right-4 w-px h-4 bg-[#C41E3A]"></div>
+                <div class="absolute top-4 -left-2 w-4 h-px bg-[#C41E3A]"></div>
+                <div class="absolute top-4 -right-2 w-4 h-px bg-[#C41E3A]"></div>
+                <div class="absolute bottom-4 -left-2 w-4 h-px bg-[#C41E3A]"></div>
+                <div class="absolute bottom-4 -right-2 w-4 h-px bg-[#C41E3A]"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -500,14 +543,24 @@
           <h3 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#FF914D] mb-2">Sunshine</h3>
           <p class="text-[#FF914D]/60 text-base sm:text-lg">FMCG • Campaign • Mascot Design</p>
         </div>
-        <div
-          class="carousel-track flex gap-4 sm:gap-6"
-          :style="{ transform: `translateX(${-scrollOffset * 0.5 + 1300}px)` }"
-        >
-          <div v-for="(img, i) in sunshineImages" :key="'sunshine-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#FFD93D] to-[#FF914D] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Sunshine ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
-            <!-- Bounding box on hover -->
-            <div class="absolute inset-2 border border-dashed border-[#FF914D] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none rounded-xl"></div>
+        <div class="relative group/carousel">
+          <button @click="scrollCarousel('sunshine', 1)" class="carousel-arrow carousel-arrow-left">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button @click="scrollCarousel('sunshine', -1)" class="carousel-arrow carousel-arrow-right">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div
+            class="carousel-track flex gap-4 sm:gap-6 cursor-grab active:cursor-grabbing"
+            :style="{ transform: `translateX(${-scrollOffset * 0.5 + 1300 + carouselOffsets.sunshine}px)` }"
+            @mousedown="startDrag($event, 'sunshine')"
+            @touchstart="startDrag($event, 'sunshine')"
+          >
+            <div v-for="(img, i) in sunshineImages" :key="'sunshine-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#FFD93D] to-[#FF914D] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
+              <img :src="img" :alt="'Sunshine ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
+              <!-- Bounding box on hover -->
+              <div class="absolute inset-2 border border-dashed border-[#FF914D] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none rounded-xl"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -604,19 +657,29 @@
           <h3 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#8B4513] mb-2">Australia Harvest</h3>
           <p class="text-[#8B4513]/50 text-base sm:text-lg">FMCG • Lifestyle • Fitness</p>
         </div>
-        <div
-          class="carousel-track flex gap-4 sm:gap-6"
-          :style="{ transform: `translateX(${scrollOffset * 0.5 - 2900}px)` }"
-        >
-          <div v-for="(img, i) in harvestImages" :key="'harvest-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#8B4513] to-[#D2691E] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Australia Harvest ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
-            <!-- Photo frame on hover -->
-            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <div class="absolute inset-3 border-2 border-white/50 rounded-xl"></div>
-              <div class="absolute top-5 left-5 w-6 h-6 border-t-2 border-l-2 border-white rounded-tl-lg"></div>
-              <div class="absolute top-5 right-5 w-6 h-6 border-t-2 border-r-2 border-white rounded-tr-lg"></div>
-              <div class="absolute bottom-5 left-5 w-6 h-6 border-b-2 border-l-2 border-white rounded-bl-lg"></div>
-              <div class="absolute bottom-5 right-5 w-6 h-6 border-b-2 border-r-2 border-white rounded-br-lg"></div>
+        <div class="relative group/carousel">
+          <button @click="scrollCarousel('harvest', 1)" class="carousel-arrow carousel-arrow-left">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button @click="scrollCarousel('harvest', -1)" class="carousel-arrow carousel-arrow-right">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div
+            class="carousel-track flex gap-4 sm:gap-6 cursor-grab active:cursor-grabbing"
+            :style="{ transform: `translateX(${scrollOffset * 0.5 - 2900 + carouselOffsets.harvest}px)` }"
+            @mousedown="startDrag($event, 'harvest')"
+            @touchstart="startDrag($event, 'harvest')"
+          >
+            <div v-for="(img, i) in harvestImages" :key="'harvest-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#8B4513] to-[#D2691E] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
+              <img :src="img" :alt="'Australia Harvest ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
+              <!-- Photo frame on hover -->
+              <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                <div class="absolute inset-3 border-2 border-white/50 rounded-xl"></div>
+                <div class="absolute top-5 left-5 w-6 h-6 border-t-2 border-l-2 border-white rounded-tl-lg"></div>
+                <div class="absolute top-5 right-5 w-6 h-6 border-t-2 border-r-2 border-white rounded-tr-lg"></div>
+                <div class="absolute bottom-5 left-5 w-6 h-6 border-b-2 border-l-2 border-white rounded-bl-lg"></div>
+                <div class="absolute bottom-5 right-5 w-6 h-6 border-b-2 border-r-2 border-white rounded-br-lg"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -651,15 +714,25 @@
           <h3 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#E94B35] mb-2">Cebuana Lhuillier</h3>
           <p class="text-[#E94B35]/60 text-base sm:text-lg">Banking • Campaign • Social Media</p>
         </div>
-        <div
-          class="carousel-track flex gap-4 sm:gap-6"
-          :style="{ transform: `translateX(${-scrollOffset * 0.5 + 2500}px)` }"
-        >
-          <div v-for="(img, i) in cebuanaImages" :key="'cebuana-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#E94B35] to-[#003366] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group">
-            <img :src="img" :alt="'Cebuana Lhuillier ' + (i+1)" class="w-full h-full object-cover" loading="lazy" />
-            <!-- Brand frame on hover -->
-            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <div class="absolute inset-3 border-2 border-[#FFD700] rounded-xl"></div>
+        <div class="relative group/carousel">
+          <button @click="scrollCarousel('cebuana', 1)" class="carousel-arrow carousel-arrow-left">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button @click="scrollCarousel('cebuana', -1)" class="carousel-arrow carousel-arrow-right">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div
+            class="carousel-track flex gap-4 sm:gap-6 cursor-grab active:cursor-grabbing"
+            :style="{ transform: `translateX(${-scrollOffset * 0.5 + 2500 + carouselOffsets.cebuana}px)` }"
+            @mousedown="startDrag($event, 'cebuana')"
+            @touchstart="startDrag($event, 'cebuana')"
+          >
+            <div v-for="(img, i) in cebuanaImages" :key="'cebuana-' + i" class="flex-shrink-0 w-72 sm:w-96 md:w-[500px] aspect-[3/4] bg-gradient-to-br from-[#E94B35] to-[#003366] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl relative group select-none">
+              <img :src="img" :alt="'Cebuana Lhuillier ' + (i+1)" class="w-full h-full object-cover pointer-events-none" loading="lazy" draggable="false" />
+              <!-- Brand frame on hover -->
+              <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                <div class="absolute inset-3 border-2 border-[#FFD700] rounded-xl"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1178,6 +1251,51 @@ import { ref, onMounted, onUnmounted } from 'vue'
 const isScrolled = ref(false)
 const scrollOffset = ref(0)
 
+// Manual carousel offsets (for drag and arrow navigation)
+const carouselOffsets = ref({
+  lawson: 0,
+  torrent: 0,
+  idim: 0,
+  bacsilog: 0,
+  sunshine: 0,
+  harvest: 0,
+  cebuana: 0
+})
+
+// Drag state
+const isDragging = ref(false)
+const dragStart = ref({ x: 0, carousel: '' })
+const dragStartOffset = ref(0)
+
+// Start dragging
+const startDrag = (e, carouselName) => {
+  isDragging.value = true
+  dragStart.value = {
+    x: e.type.includes('touch') ? e.touches[0].clientX : e.clientX,
+    carousel: carouselName
+  }
+  dragStartOffset.value = carouselOffsets.value[carouselName]
+}
+
+// During drag
+const onDrag = (e) => {
+  if (!isDragging.value) return
+  const currentX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX
+  const diff = currentX - dragStart.value.x
+  carouselOffsets.value[dragStart.value.carousel] = dragStartOffset.value + diff
+}
+
+// End drag
+const endDrag = () => {
+  isDragging.value = false
+}
+
+// Arrow navigation (scroll by ~500px per click)
+const scrollCarousel = (carouselName, direction) => {
+  const scrollAmount = 520
+  carouselOffsets.value[carouselName] += direction * scrollAmount
+}
+
 // Project Images
 const lawsonImages = [
   '/projects/lawson/[48]-Sicilian-Salad-Poster.jpg',
@@ -1252,6 +1370,12 @@ const handleScroll = () => {
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
 
+  // Drag event listeners
+  window.addEventListener('mousemove', onDrag)
+  window.addEventListener('mouseup', endDrag)
+  window.addEventListener('touchmove', onDrag)
+  window.addEventListener('touchend', endDrag)
+
   // Smooth scroll for navigation links
   setTimeout(() => {
     const navLinks = document.querySelectorAll('a[href^="#"]')
@@ -1275,11 +1399,55 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener('mousemove', onDrag)
+  window.removeEventListener('mouseup', endDrag)
+  window.removeEventListener('touchmove', onDrag)
+  window.removeEventListener('touchend', endDrag)
   window.removeEventListener('scroll', handleScroll)
 })
 </script>
 
 <style scoped>
+/* Carousel Arrow Buttons */
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  color: #333;
+}
+
+.carousel-arrow:hover {
+  background: white;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.carousel-arrow-left {
+  left: 20px;
+}
+
+.carousel-arrow-right {
+  right: 20px;
+}
+
+.group\/carousel:hover .carousel-arrow {
+  opacity: 1;
+}
+
 /* Playful text effect */
 .playful-text {
   text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
