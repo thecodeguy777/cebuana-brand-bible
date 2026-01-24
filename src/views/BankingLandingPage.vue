@@ -1348,7 +1348,8 @@ const getRandomMessage = (direction) => {
 // Check bounds and show easter eggs
 const checkEasterEgg = (carouselName, imageCount) => {
   const offset = carouselOffsets.value[carouselName]
-  const maxRight = (imageCount - 1) * 520 // approximate max scroll
+  // Show easter egg after ~2 clicks past visible images
+  const maxRight = 1000
 
   if (offset > 400) {
     easterEggs.value[carouselName] = getRandomMessage('left')
