@@ -2178,6 +2178,8 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
   let camX = L / 2
   let facing = 0.6
   let phase = 0
+  let bounceAmount = 0
+  let lean = 0
   let blinkAt = 2
   let last = performance.now()
   let shownZone = -1
@@ -2204,23 +2206,39 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     const prev = x
     x += (targetX - x) * (1 - Math.exp(-dt * 6))
     const vel = (x - prev) / Math.max(dt, 0.001)
-    const moving = still ? 0 : clamp(Math.abs(vel) / 3, 0, 1)
-    phase += Math.abs(x - prev) * 1.5
+    const speed = Math.abs(vel)
+    const effort = still ? 0 : smooth(0.1, 3.6, speed)
+    bounceAmount += (effort - bounceAmount) * (1 - Math.exp(-dt * 10))
+    if (bounceAmount > 0.003) {
+      const stepsPerSecond = clamp(speed / 2.1, 0.85, 2.45)
+      phase = (phase + dt * stepsPerSecond) % 1
+    } else {
+      phase = 0
+    }
 
-    // hop with squash and stretch
-    const hop = Math.abs(Math.sin(phase)) * moving
-    const idle = still ? 0 : Math.sin(now / 600) * 0.02 * (1 - moving)
-    const sy = 1 + (hop - 0.35 * moving) * 0.28 + idle
-    body.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy))
-    body.position.y = (S / 2) * sy + hop * 0.6
-    if (Math.abs(vel) > 0.15) facing += ((vel > 0 ? 0.6 : -0.6) - facing) * (1 - Math.exp(-dt * 8))
+    // Spend a little longer on the ground, then lift and land with zero vertical speed.
+    const flight = clamp((phase - 0.18) / 0.82, 0, 1)
+    const arc = Math.sin(Math.PI * flight)
+    const lift = arc ** 2 * bounceAmount * 0.52
+    const contact = 1 - smooth(0.01, 0.22, Math.min(phase, 1 - phase))
+    const stretch = smooth(0, 0.23, flight) * (1 - smooth(0.28, 0.77, flight))
+    const idle = still ? 0 : Math.sin(now / 640) * 0.017 * (1 - bounceAmount)
+    const heightScale = 1 + bounceAmount * (0.17 * stretch - 0.24 * contact) + idle
+    const widthScale = 1 / Math.sqrt(heightScale)
+    body.scale.set(widthScale, heightScale, widthScale)
+    body.position.y = (S / 2) * heightScale + lift
+
+    if (speed > 0.15) facing += ((vel > 0 ? 0.6 : -0.6) - facing) * (1 - Math.exp(-dt * 8))
+    const targetLean = still ? 0 : clamp(-vel * 0.01, -0.14, 0.14)
+    lean += (targetLean - lean) * (1 - Math.exp(-dt * 11))
     body.rotation.y = facing
-    body.rotation.z = clamp(-vel * 0.012, -0.22, 0.22)
+    body.rotation.z = lean
     maru.position.x = x
     let groundY = 0
     for (let i = 0; i < surfaces.length; i++) groundY = Math.max(groundY, surfaces[i](x))
     maru.position.y = groundY
-    shadow.scale.setScalar(1 - hop * 0.3)
+    shadow.scale.setScalar(1 + contact * bounceAmount * 0.08 + lift * 0.3)
+    shadow.material.opacity = 0.2 - lift * 0.14
     blinkAt -= dt
     const blink = blinkAt < 0.12 ? 0.15 : 1
     if (blinkAt < 0) blinkAt = 2 + Math.random() * 3
