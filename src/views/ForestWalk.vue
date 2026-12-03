@@ -5,6 +5,16 @@ import { zones, tools, EMAIL, BEHANCE } from '../walk/zones.js'
 import PortfolioHero from '../components/PortfolioHero.vue'
 
 const canvas = ref(null)
+// 'pov' walks the path behind Maru like an exhibit; add ?view=side to the address for the side view
+const view = new URLSearchParams(window.location.search).get('view') === 'side' ? 'side' : 'pov'
+const bubble = ref(null) // her speech bubble, moved every frame without going through Vue
+const placeBubble = (sx, sy) => {
+  const el = bubble.value
+  if (!el) return
+  const half = el.offsetWidth / 2 + 12
+  const left = Math.min(Math.max(sx, half), window.innerWidth - half)
+  el.style.transform = `translate(${left}px, ${Math.max(sy, el.offsetHeight + 70)}px) translate(-50%, -100%)`
+}
 const zoneIndex = ref(0)
 const atStart = ref(true)
 const lightbox = ref(null) // { zone, index }
@@ -120,6 +130,8 @@ onMounted(() => {
     onZone: (i) => (zoneIndex.value = i),
     onOpen: (z, i) => (lightbox.value = { zone: z, index: i }),
     tools,
+    view,
+    onAnchor: view === 'pov' ? placeBubble : undefined,
   })
   // a reload that restores a scroll position part-way down the walk starts with the curtain up
   if (window.scrollY > 2) curtainOpen.value = true
@@ -188,6 +200,18 @@ onBeforeUnmount(() => {
     </nav>
 
     <div class="hint" :class="{ gone: !atStart || stageHidden() }">scroll to walk ↓</div>
+
+    <div
+      v-if="view === 'pov'"
+      ref="bubble"
+      class="bubble"
+      :class="{ show: zone.say && !atStart && !stageHidden() }"
+      aria-live="polite"
+    >
+      <Transition name="say" mode="out-in">
+        <span :key="zoneIndex">{{ zone.say }}</span>
+      </Transition>
+    </div>
 
     <div
       class="curtain"
@@ -284,6 +308,23 @@ onBeforeUnmount(() => {
 }
 .hint.gone { opacity: 0; }
 @keyframes bob { 50% { transform: translate(-50%, 6px); } }
+
+/* Maru's speech bubble in the pov view, pinned above her head by the scene */
+.bubble {
+  position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none;
+  width: max-content; max-width: min(320px, calc(100vw - 40px));
+  background: #fff; color: var(--ink); border-radius: 20px; padding: 12px 18px;
+  font-size: 16px; font-weight: 500; line-height: 1.35; text-align: center; text-wrap: balance;
+  box-shadow: 0 8px 28px rgba(10, 12, 30, 0.22);
+  opacity: 0; transition: opacity 0.3s; will-change: transform;
+}
+.bubble.show { opacity: 1; }
+.bubble::after {
+  content: ''; position: absolute; left: 50%; top: 100%; margin-left: -9px;
+  border: 9px solid transparent; border-top-color: #fff; border-bottom-width: 0;
+}
+.say-enter-active, .say-leave-active { transition: opacity 0.18s; }
+.say-enter-from, .say-leave-to { opacity: 0; }
 
 /* the hero hangs over the stage and slides up as you scroll */
 .curtain {
