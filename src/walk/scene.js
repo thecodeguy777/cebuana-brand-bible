@@ -17,7 +17,67 @@ const backOut = (t) => {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
 }
 
-export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools = [] } = {}) {
+export function createWalk(canvas, ZONES, { onZone, onOpen, onAnchor, scrollStart, tools = [], view = 'side' } = {}) {
+  // view: 'side' watches her from beside the path; 'pov' walks the path behind her like an exhibit
+  const pov = view === 'pov'
+  const POV_LANE = 5 // how far boards stand from the centre of the path in pov
+  const POV_BACK = 7.4 // how far behind her the pov camera follows
+
+  // In pov the road winds: one soft bend per zone, alternating left and right. Nothing is re-laid.
+  // The whole world is shifted sideways at draw time by bendAt(x) (see bendMaterial below), and the
+  // camera follows the same curve. It stays straight up to the end of the first client zone, so the
+  // walk-up to the storefront and its aisle are head-on, and straightens again for the last zone.
+  const BEND = pov ? 3 : 0 // how far the road swings to each side; 0 makes it straight again
+  const BEND_FROM = 2 * L
+  const BEND_TO = (ZONES.length - 1) * L
+  const BEND_EASE = 8
+  const bendAt = (wx) => {
+    if (!BEND || wx <= BEND_FROM || wx >= BEND_TO) return 0
+    const ease = smooth(BEND_FROM, BEND_FROM + BEND_EASE, wx) * (1 - smooth(BEND_TO - BEND_EASE, BEND_TO, wx))
+    return BEND * Math.sin(((wx - BEND_FROM) * Math.PI) / L) * ease
+  }
+  const bendUniform = { value: new THREE.Vector4(BEND, L, BEND_FROM, BEND_TO) }
+  // Adds the same sideways shift to a material's vertex shader. Safe to call on any material, once.
+  const bendMaterial = (m) => {
+    if (!m || m.userData.bent) return
+    m.userData.bent = true
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uBend = bendUniform
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform vec4 uBend; // swing, zone length, where the bends start, where they end
+float bendZ(float wx) {
+  float ease = smoothstep(uBend.z, uBend.z + ${BEND_EASE.toFixed(1)}, wx) * (1.0 - smoothstep(uBend.w - ${BEND_EASE.toFixed(1)}, uBend.w, wx));
+  return uBend.x * sin((wx - uBend.z) * 3.14159265 / uBend.y) * ease;
+}`,
+        )
+        .replace(
+          '#include <project_vertex>',
+          `vec4 bentWorld = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+  bentWorld = instanceMatrix * bentWorld;
+#endif
+bentWorld = modelMatrix * bentWorld;
+bentWorld.z += bendZ(bentWorld.x);
+vec4 mvPosition = viewMatrix * bentWorld;
+gl_Position = projectionMatrix * mvPosition;`,
+        )
+    }
+    m.customProgramCacheKey = () => 'bend'
+    m.needsUpdate = true
+  }
+  // Bends everything currently in the scene. Run again now and then so late additions are caught.
+  const bendScene = () => {
+    if (!BEND) return
+    scene.traverse((o) => {
+      if (!o.material) return
+      o.frustumCulled = false // culling tests the unbent position, which is wrong once the world is shifted
+      if (Array.isArray(o.material)) o.material.forEach(bendMaterial)
+      else bendMaterial(o.material)
+    })
+  }
   // scrollStart: optional function returning how many pixels of scroll come before the walk begins
   const startAt = () => (scrollStart ? scrollStart() : 0)
   const APPROACH = 18 // how far back she starts while the lead-in scroll plays
@@ -48,8 +108,8 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   const scene = new THREE.Scene()
   scene.background = pal[0].sky.clone()
-  scene.fog = new THREE.Fog(pal[0].sky.clone(), 16, 52)
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200)
+  scene.fog = pov ? new THREE.Fog(pal[0].sky.clone(), 12, 62) : new THREE.Fog(pal[0].sky.clone(), 16, 52)
+  const camera = new THREE.PerspectiveCamera(pov ? 52 : 38, 1, 0.1, 200)
 
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.9)
   const sun = new THREE.DirectionalLight(0xffffff, 2)
@@ -95,17 +155,29 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
   for (let x = -20; x < TOTAL + 20; x += 2.6) {
     bushes.push({ x: x + rnd() * 2, z: rnd() > 0.3 ? 3.2 + rnd() * 3.2 : -1.9 - rnd() * 0.5, r: 0.3 + rnd() * 0.4 })
   }
+  if (pov) {
+    // the walker is on the path, so the forest stands on both sides and bushes hug the path edges
+    trees.forEach((t, i) => (t.z = (i % 2 ? 1 : -1) * (Math.abs(t.z) + 1.8)))
+    bushes.forEach((b, i) => (b.z = (i % 2 ? 1 : -1) * (2 + (Math.abs(b.z) % 1.1))))
+  }
   const flat = () => new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true })
   // keep trees out of the spots where zone scenery stands
   const STORE_X = 3.4 // store centre, measured from the start of its zone
   const STORE_Z = -6.2
   ZONES.forEach((zone, zi) => {
     if (zone.scenery !== 'store') return
+    if (pov) {
+      // in pov the whole zone is the inside of the store, so no forest or bushes stand in it
+      const inAisle = (o) => o.x > zi * L - 0.5 && o.x < (zi + 1) * L + 0.5
+      for (let i = trees.length - 1; i >= 0; i--) if (inAisle(trees[i])) trees.splice(i, 1)
+      for (let i = bushes.length - 1; i >= 0; i--) if (inAisle(bushes[i])) bushes.splice(i, 1)
+      return
+    }
     const x0 = zi * L + STORE_X - 6.4
     const x1 = zi * L + STORE_X + 3.2
     for (let i = trees.length - 1; i >= 0; i--) {
       const t = trees[i]
-      if (t.x > x0 && t.x < x1 && t.z > STORE_Z - 5.5) trees.splice(i, 1)
+      if (t.x > x0 && t.x < x1 && t.z < 0 && t.z > STORE_Z - 5.5) trees.splice(i, 1)
     }
   })
   // bacsilog: the zone's trees become emmental wedges, and a clearing is kept for the giant cup
@@ -119,7 +191,7 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     for (let i = trees.length - 1; i >= 0; i--) {
       const t = trees[i]
       if (t.x < x0 || t.x > x1) continue
-      const nearCup = Math.abs(t.x - cupX) < 2.9 && t.z > CUP_Z - 4.5
+      const nearCup = Math.abs(t.x - cupX) < 2.9 && t.z < 0 && t.z > CUP_Z - 4.5
       if (nearCup || rnd() < 0.3) trees.splice(i, 1)
       else t.cheese = true
     }
@@ -141,7 +213,7 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     for (let i = trees.length - 1; i >= 0; i--) {
       const t = trees[i]
       if (t.x < x0 || t.x > x1) continue
-      if (Math.abs(t.x - clearX) < 3.4 && t.z > clearZ - 4.5) {
+      if (Math.abs(t.x - clearX) < 3.4 && t.z < 0 && t.z > clearZ - 4.5) {
         trees.splice(i, 1)
       } else if (harvest) {
         if (rnd() < 0.2) trees.splice(i, 1)
@@ -150,7 +222,7 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
           t.cone = false
           t.h = 4.6 + rnd() * 3.2
         }
-      } else if (t.z > -13.5) {
+      } else if (Math.abs(t.z) < (pov ? 15.3 : 13.5)) {
         trees.splice(i, 1)
         if (rnd() < 0.62) coinStacks.push({ x: t.x, z: t.z, n: 3 + Math.floor(rnd() * 7) })
       }
@@ -179,9 +251,9 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     const spots = (propSpots[zi] = [])
     for (let i = trees.length - 1; i >= 0; i--) {
       const t = trees[i]
-      if (t.x < x0 || t.x > x1 || t.z < -14.5) continue
+      if (t.x < x0 || t.x > x1 || Math.abs(t.z) > (pov ? 16.3 : 14.5)) continue
       trees.splice(i, 1)
-      const cleared = zone.scenery === 'bakery' && Math.abs(t.x - (zi * L + VOLCANO_X)) < 3.3 && t.z > VOLCANO_Z - 4
+      const cleared = zone.scenery === 'bakery' && Math.abs(t.x - (zi * L + VOLCANO_X)) < 3.3 && t.z < 0 && t.z > VOLCANO_Z - 4
       if (!cleared && rnd() < 0.58) spots.push({ x: t.x, z: t.z, s: t.r })
     }
   })
@@ -318,10 +390,16 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
       shadow.rotation.x = -Math.PI / 2
       shadow.position.y = 0.025
       grp.add(panel, shadow)
-      grp.position.set(zi * L + L / 2 + (k - (n - 1) / 2) * BOARD_GAP, 0, -2.9 - (k % 2) * 0.7)
+      // side view: one row behind the path. pov: both sides of the path, angled toward the walker
+      const lane = k % 2 ? 1 : -1
+      if (pov) grp.position.set(zi * L + 4.5 + (n > 1 ? k / (n - 1) : 0.5) * (L - 9.5), 0, lane * POV_LANE)
+      else grp.position.set(zi * L + L / 2 + (k - (n - 1) / 2) * BOARD_GAP, 0, -2.9 - (k % 2) * 0.7)
+      const aisle = pov && zone.scenery === 'store' // work hangs on the shelves, so it sits flatter and swings less
+      const tilt = aisle ? 0.55 : 0.95
+      const base = pov ? (lane < 0 ? -tilt : -Math.PI + tilt) : 0
       grp.scale.setScalar(0.001)
       scene.add(grp)
-      const b = { g: grp, panel, back, frame, img, shadow, a: 0, delay: (k % 3) * 0.1, item, zone: zi, index: k, loaded: false, baseY: 0, phase: rnd() * 6.28, turn: 0 }
+      const b = { g: grp, panel, back, frame, img, shadow, a: 0, delay: (k % 3) * 0.1, item, zone: zi, index: k, loaded: false, baseY: 0, phase: rnd() * 6.28, turn: base, base, size: pov ? 1.25 : 1, swing: aisle ? 0.28 : 0.55 }
       layout(b, 2.3, 2.75)
       if (item.stat) {
         img.material = new THREE.MeshBasicMaterial({ map: statTexture(zone, item.stat[0], item.stat[1]) })
@@ -404,7 +482,234 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     return t
   }
 
+  // pov only: the Lawson zone becomes a convenience store aisle. You walk down the middle
+  // between two giant shelving units, and her work hangs in front of the shelves.
+  const buildAisle = (zone, zi) => {
+    const z0 = zi * L
+    const blue = zone.leaf
+    const group = new THREE.Group()
+    const X0 = z0 + 2.2 // where the shelving starts and ends
+    const X1 = z0 + L - 1.6
+    const LEN = X1 - X0
+    const MID = (X0 + X1) / 2
+    const FRONT = 6.3 // distance from the path to the front edge of the shelves
+    const DEPTH = 1.15
+    const TOP = 6.4
+    const LEVELS = [0.35, 1.5, 2.65, 3.8, 4.95]
+
+    // tiled floor
+    const tiles = document.createElement('canvas')
+    tiles.width = tiles.height = 256
+    const tg = tiles.getContext('2d')
+    tg.fillStyle = '#eef3f8'
+    tg.fillRect(0, 0, 256, 256)
+    tg.fillStyle = '#dfe8f1'
+    tg.fillRect(0, 0, 128, 128)
+    tg.fillRect(128, 128, 128, 128)
+    tg.strokeStyle = '#cfd9e4'
+    tg.lineWidth = 3
+    tg.strokeRect(0, 0, 128, 128)
+    tg.strokeRect(128, 128, 128, 128)
+    tg.strokeRect(128, 0, 128, 128)
+    tg.strokeRect(0, 128, 128, 128)
+    const tileTex = new THREE.CanvasTexture(tiles)
+    tileTex.colorSpace = THREE.SRGBColorSpace
+    tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping
+    tileTex.repeat.set((L - 1) / 2.4, (FRONT + DEPTH) / 1.2)
+    tileTex.anisotropy = Math.min(8, maxAniso)
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(L - 1, (FRONT + DEPTH) * 2),
+      new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.35 }),
+    )
+    floor.rotation.x = -Math.PI / 2
+    floor.position.set(z0 + L / 2, 0.015, 0)
+    group.add(floor)
+    // a blue guide stripe along each side of the aisle floor
+    ;[-1, 1].forEach((side) => {
+      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(LEN, 0.22), new THREE.MeshBasicMaterial({ color: blue }))
+      stripe.rotation.x = -Math.PI / 2
+      stripe.position.set(MID, 0.02, side * (FRONT - 0.5))
+      group.add(stripe)
+    })
+
+    // the two shelving units
+    const white = stdMat('#f4f7fb', 0.6)
+    const steel = stdMat('#d5dde7', 0.4)
+    const blueMat = stdMat(blue, 0.5)
+    ;[-1, 1].forEach((side) => {
+      const zMid = side * (FRONT + DEPTH / 2)
+      const backPanel = new THREE.Mesh(new THREE.BoxGeometry(LEN, TOP, 0.16), white)
+      backPanel.position.set(MID, TOP / 2, side * (FRONT + DEPTH))
+      group.add(backPanel)
+      LEVELS.forEach((y) => {
+        const board = new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.09, DEPTH), white)
+        board.position.set(MID, y, zMid)
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.13, 0.04), y === LEVELS[0] ? blueMat : steel)
+        rail.position.set(MID, y + 0.02, side * (FRONT - 0.01))
+        group.add(board, rail)
+      })
+      for (let ux = X0; ux <= X1 + 0.01; ux += LEN / 6) {
+        const upright = new THREE.Mesh(new THREE.BoxGeometry(0.14, TOP, DEPTH), steel)
+        upright.position.set(ux, TOP / 2, zMid)
+        group.add(upright)
+      }
+      // blue header along the top with a white stripe, like the store fascia
+      const header = new THREE.Mesh(new THREE.BoxGeometry(LEN + 0.3, 0.8, DEPTH + 0.2), blueMat)
+      header.position.set(MID, TOP + 0.4, zMid)
+      const band = new THREE.Mesh(new THREE.PlaneGeometry(LEN + 0.3, 0.14), new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }))
+      band.position.set(MID, TOP + 0.22, side * (FRONT - 0.11))
+      group.add(header, band)
+    })
+
+    // products: rows of little boxes on every shelf
+    const packs = ['#ff8a2a', '#9bcf4a', '#ffd84a', '#e2473b', '#4cb7e8', '#ffffff', '#f6a8c0', '#7c5cd6', '#2f9e77', '#f4f1e8']
+    const perRow = Math.floor(LEN / 0.56)
+    const products = instanced(new THREE.BoxGeometry(1, 1, 1), stdMat('#ffffff', 0.7), perRow * LEVELS.length * 2, group)
+    let pi = 0
+    ;[-1, 1].forEach((side) => {
+      LEVELS.forEach((y) => {
+        let run = oneOf(packs) // products come in runs of the same item, like a real shelf
+        let left = 0
+        for (let k = 0; k < perRow; k++) {
+          if (left-- <= 0) {
+            run = oneOf(packs)
+            left = 2 + Math.floor(rnd() * 5)
+          }
+          const w = 0.4 + rnd() * 0.08
+          const h = 0.55 + ((k * 7 + Math.round(y * 10)) % 5) * 0.07
+          put(products, pi++, X0 + 0.35 + k * 0.56, y + 0.045 + h / 2, side * (FRONT + 0.38), w, h, 0.5, run)
+        }
+      })
+    })
+
+    // ceiling light panels down the middle of the aisle
+    const glow = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false })
+    for (let lx = X0 + 2; lx < X1; lx += 4.6) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.9), glow)
+      panel.position.set(lx, TOP + 2.3, 0)
+      const rod = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.05, 0.05), steel)
+      rod.position.set(lx, TOP + 2.42, 0)
+      group.add(panel, rod)
+    }
+
+    // the entrance: a storefront facade with the sign over the doorway and glass doors that slide open.
+    // It is only a wall, tall and wide enough to hide the aisle and its ceiling lights from outside.
+    const DOOR_X = z0 + 1.1
+    const GAP = 3.1 // half the width of the doorway
+    const WALL_H = TOP + 3.9
+    const HALF_W = FRONT + DEPTH + 3.4 // half the width of the whole facade
+    const doorH = TOP - 1.5
+    const BAND_H = 2.3 // the blue fascia band that carries the sign
+    const bandY = doorH + BAND_H / 2
+    const wallMat = stdMat('#f3f6fa', 0.7)
+    const trim = stdMat('#d9e1ea', 0.6)
+    const facade = new THREE.Group()
+    facade.position.x = DOOR_X
+    const slab = (h, w, y, z, mat, thick = 0.36) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(thick, h, w), mat)
+      m.position.set(0, y, z)
+      facade.add(m)
+      return m
+    }
+    const sideW = HALF_W - GAP
+    ;[-1, 1].forEach((side) => {
+      const zc = side * (GAP + sideW / 2)
+      slab(WALL_H, sideW, WALL_H / 2, zc, wallMat) // wall beside the door
+      slab(0.7, sideW + 0.1, 0.35, zc, trim, 0.5) // plinth along the ground
+      slab(doorH, 0.5, doorH / 2, side * (GAP + 0.25), blueMat, 0.5) // door frame
+      // shop window: glass, mullions, and a few posters in her Lawson colours
+      const winW = sideW - 2.4
+      const winZ = side * (GAP + 0.9 + winW / 2)
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(winW, 3.1), new THREE.MeshBasicMaterial({ color: '#c6e6fb' }))
+      pane.rotation.y = -Math.PI / 2
+      pane.position.set(-0.19, 2.45, winZ)
+      facade.add(pane)
+      slab(3.3, 0.12, 2.45, winZ - winW / 2, trim, 0.44)
+      slab(3.3, 0.12, 2.45, winZ + winW / 2, trim, 0.44)
+      slab(3.3, 0.1, 2.45, winZ, trim, 0.44)
+      slab(0.12, winW + 0.12, 0.84, winZ, trim, 0.44)
+      slab(0.12, winW + 0.12, 4.06, winZ, trim, 0.44)
+      ;[['#ff8a2a', -0.62], ['#9bcf4a', -0.22], ['#ffd84a', 0.22], ['#e2473b', 0.62]].forEach(([col, at]) => {
+        const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.9), new THREE.MeshBasicMaterial({ color: col }))
+        poster.rotation.y = -Math.PI / 2
+        poster.position.set(-0.2, 2.7, winZ + at * (winW / 2 - 0.3))
+        facade.add(poster)
+      })
+      // wall lamp
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.5), new THREE.MeshBasicMaterial({ color: '#fff6d8', fog: false }))
+      lamp.position.set(-0.3, WALL_H - 1.5, side * (HALF_W - 1.3))
+      facade.add(lamp)
+    })
+    slab(WALL_H - doorH, GAP * 2, doorH + (WALL_H - doorH) / 2, 0, wallMat) // wall over the door
+    slab(BAND_H, HALF_W * 2 + 0.2, bandY, 0, blueMat, 0.52) // fascia band across the whole front
+    ;[bandY - BAND_H / 2 + 0.24, bandY + BAND_H / 2 - 0.24].forEach((sy) => {
+      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2 + 0.2, 0.12), new THREE.MeshBasicMaterial({ color: '#ffffff' }))
+      stripe.rotation.y = -Math.PI / 2
+      stripe.position.set(-0.27, sy, 0)
+      facade.add(stripe)
+    })
+    slab(0.3, HALF_W * 2 + 0.5, WALL_H + 0.15, 0, blueMat, 0.6) // cap along the roofline
+    const signMat = new THREE.MeshBasicMaterial({ map: signTexture(zone) })
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.74, 1.92), signMat)
+    sign.position.set(-0.28, bandY, 0)
+    sign.rotation.y = -Math.PI / 2 // faces the visitor walking up to the door
+    facade.add(sign)
+    group.add(facade)
+
+    // the pylon out front: a tall pole with the store sign, turned toward the path
+    const pylon = new THREE.Group()
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6, 0.4), stdMat('#eef3f9', 0.5))
+    pole.position.y = 3
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 1.1), trim)
+    foot.position.y = 0.175
+    const head = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.5, 0.55), blueMat)
+    head.position.y = 6.9
+    const pylonFace = new THREE.Mesh(new THREE.PlaneGeometry(3.26, 2.28), signMat)
+    pylonFace.position.set(0, 6.9, 0.281)
+    pylon.add(pole, foot, head, pylonFace)
+    pylon.position.set(DOOR_X - 6.5, 0, -7.6)
+    pylon.rotation.y = -Math.PI / 2 + 0.5
+    group.add(pylon)
+
+    if (zone.signImage) {
+      loader.load(zone.signImage, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace
+        signMat.map = tex
+        signMat.needsUpdate = true
+      })
+    } else if (document.fonts && document.fonts.load) {
+      document.fonts.load('700 150px Fredoka').then(() => {
+        signMat.map.dispose()
+        signMat.map = signTexture(zone)
+      })
+    }
+    const glass = new THREE.MeshBasicMaterial({ color: '#cfeaff', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })
+    const doors = [-1, 1].map((side) => {
+      const d = new THREE.Group()
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(GAP, doorH), glass)
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.08, doorH, 0.1), blueMat)
+      edge.position.x = -GAP / 2 + 0.04
+      d.add(pane, edge)
+      d.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2 // panes span the doorway; the blue edge meets in the middle
+      d.position.set(DOOR_X, doorH / 2, side * (GAP / 2))
+      group.add(d)
+      return { d, side }
+    })
+
+    scene.add(group)
+    let open = 0
+    sceneryTick.push((dt, mx) => {
+      group.visible = Math.abs(mx - (z0 + L / 2)) < L * 1.7
+      if (!group.visible) return
+      // open as she walks up, and stay open until the camera behind her is through
+      const want = mx > DOOR_X - 7 && mx < DOOR_X + POV_BACK + 6 ? 1 : 0
+      open += (want - open) * (1 - Math.exp(-dt * (still ? 60 : 4)))
+      doors.forEach(({ d, side }) => (d.position.z = side * (GAP / 2 + open * (GAP - 0.1))))
+    })
+  }
+
   const buildStore = (zone, zi) => {
+    if (pov) return buildAisle(zone, zi)
     const blue = zone.leaf
     const store = new THREE.Group()
     const wall = box(4.4, 2.4, 3, '#f5f8fc')
@@ -439,7 +744,7 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
       return { d, dir }
     })
     store.position.set(zi * L + STORE_X, 0, STORE_Z)
-    store.rotation.y = 0.16
+    store.rotation.y = pov ? -0.45 : 0.16
 
     // the pylon: a tall pole with a big two-sided sign box on top
     const pylon = new THREE.Group()
@@ -454,7 +759,7 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     face.position.set(0, 5.5, 0.256)
     pylon.add(pole, foot, head, face)
     pylon.position.set(zi * L + STORE_X - 4.5, 0, STORE_Z + 0.6)
-    pylon.rotation.y = 0.16
+    pylon.rotation.y = pov ? -1.05 : 0.16 // in pov the sign faces whoever is walking up the path
     scene.add(store, pylon)
 
     if (zone.signImage) {
@@ -527,7 +832,8 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     for (let i = 0; i < 54; i++) {
       const strip = new THREE.Mesh(stripGeo, mats[i % 3])
       strip.position.set(zi * L + 1.5 + rnd() * (L - 3), 6.2 + rnd() * 1.5, -4.9 - Math.pow(rnd(), 1.3) * 26)
-      strip.rotation.y = (rnd() - 0.5) * 0.5
+      strip.rotation.y = pov ? rnd() * Math.PI : (rnd() - 0.5) * 0.5
+      if (pov) strip.position.z = (i % 2 ? 1 : -1) * (Math.abs(strip.position.z) + 3)
       group.add(strip)
     }
     // glowing floor grid
@@ -576,7 +882,7 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     const cheese = new THREE.Color('#f7c644')
     cheeseTrees.forEach((t, i) => {
       dummy.position.set(t.x, t.y, t.z)
-      dummy.rotation.set(0, (rnd() - 0.5) * 1.1, (rnd() - 0.5) * 0.12)
+      dummy.rotation.set(0, (pov ? -1.05 : 0) + (rnd() - 0.5) * 1.1, (rnd() - 0.5) * 0.12)
       dummy.scale.set(t.s * 1.15, t.s * (1 + rnd() * 0.5), t.s * 1.15)
       dummy.updateMatrix()
       wedges.setMatrixAt(i, dummy.matrix)
@@ -1192,6 +1498,7 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     const sunGroup = new THREE.Group()
     sunGroup.add(halo, sun)
     sunGroup.position.set(z0 + L / 2 + 4, 6.1, -15)
+    if (pov) sunGroup.rotation.y = -Math.PI / 2 + 0.6
     group.add(sunGroup)
 
     const shield = new THREE.Group()
@@ -1524,6 +1831,11 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     sunFace.add(rays, disc, smile)
     const SUN_X = z0 + L / 2 + 2
     sunFace.position.set(SUN_X, 4.4, -24)
+    if (pov) {
+      // beside the path and turned to greet whoever walks up
+      sunFace.position.set(z0 + L * 0.82, 4.4, -15)
+      sunFace.rotation.y = -Math.PI / 2 + 0.75
+    }
     group.add(sunFace)
 
     scene.add(group)
@@ -1542,6 +1854,11 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     const cx = zi * L + L / 2
     const group = new THREE.Group()
     group.position.x = cx
+    if (pov) {
+      // the studio stands beside the path, turned toward the visitor walking up to it
+      group.position.set(cx + 6, 0, -7.4)
+      group.rotation.y = -Math.PI / 2 + 0.62
+    }
     const cream = '#f3e6cf'
     const wood = '#8a5a3c'
     const charcoal = '#2c2c2c'
@@ -1917,7 +2234,7 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
         const oz = Math.sin(angle) * ring * 0.75
         b.badge.position.set(b.x + (ox - b.x) * got, waitY + (oy - waitY) * got, oz * got)
         // waiting badges turn slowly like pickups; collected ones face the camera so they stay readable
-        b.badge.rotation.y = (1 - got) * Math.sin(time / 1100 + i) * 0.7 + got * (1 - got) * Math.PI * 4
+        b.badge.rotation.y = (pov ? -Math.PI / 2 : 0) + (1 - got) * Math.sin(time / 1100 + i) * 0.7 + got * (1 - got) * Math.PI * 4
         const scale = TILE * (1 - got * (1 - ORBIT_SCALE)) * (1 - absorbed)
         b.badge.scale.setScalar(Math.max(scale, 0.001))
       }
@@ -2140,9 +2457,28 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     const r = canvas.getBoundingClientRect()
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
     ray.setFromCamera(ndc, camera)
-    const hit = ray.intersectObjects(clickable, false)[0]
-    const b = hit && hit.object.userData.board
-    return b && b.a > 0.6 ? b : null
+    if (!BEND) {
+      const hit = ray.intersectObjects(clickable, false)[0]
+      const b = hit && hit.object.userData.board
+      return b && b.a > 0.6 ? b : null
+    }
+    // The bend only exists at draw time, so each board is tested with the ray shifted back by that
+    // board's own sideways offset. The nearest hit wins.
+    const oz = ray.ray.origin.z
+    let best = null
+    let bestDist = Infinity
+    for (let i = 0; i < clickable.length; i++) {
+      const b = clickable[i].userData.board
+      if (!b || b.a <= 0.6) continue
+      ray.ray.origin.z = oz - bendAt(b.g.position.x)
+      const hit = ray.intersectObject(clickable[i], false)[0]
+      if (hit && hit.distance < bestDist) {
+        bestDist = hit.distance
+        best = b
+      }
+    }
+    ray.ray.origin.z = oz
+    return best
   }
   const onClick = (e) => {
     const b = pick(e)
@@ -2166,6 +2502,8 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     portrait = w / h < 0.85
+    if (pov) camera.fov = portrait ? 66 : 52
+    camera.updateProjectionMatrix()
   }
   window.addEventListener('resize', resize)
   resize()
@@ -2176,7 +2514,9 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
   let firstFrame = true
   let x = L / 2
   let camX = L / 2
-  let facing = 0.6
+  let facing = pov ? -Math.PI / 2 : 0.6
+  const anchor = new THREE.Vector3()
+  let lastBendScan = 0
   let phase = 0
   let bounceAmount = 0
   let lean = 0
@@ -2189,6 +2529,10 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
   const frame = (now) => {
     raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, (now - last) / 1000)
+    if (BEND && now - lastBendScan > 1200) {
+      lastBendScan = now
+      bendScene()
+    }
     last = now
     // While the lead-in scroll plays (the hero curtain rising) she is already walking:
     // she strolls in from APPROACH units back and reaches the first zone's centre as it ends.
@@ -2228,7 +2572,13 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     body.scale.set(widthScale, heightScale, widthScale)
     body.position.y = (S / 2) * heightScale + lift
 
-    if (speed > 0.15) facing += ((vel > 0 ? 0.6 : -0.6) - facing) * (1 - Math.exp(-dt * 8))
+    if (pov) {
+      // tour guide: she faces the visitor while standing, and half turns to the road while walking
+      const want = -Math.PI / 2 + (speed > 0.15 ? (vel > 0 ? 0.95 : -0.95) : 0)
+      facing += (want - facing) * (1 - Math.exp(-dt * 6))
+    } else if (speed > 0.15) {
+      facing += ((vel > 0 ? 0.6 : -0.6) - facing) * (1 - Math.exp(-dt * 8))
+    }
     const targetLean = still ? 0 : clamp(-vel * 0.01, -0.14, 0.14)
     lean += (targetLean - lean) * (1 - Math.exp(-dt * 11))
     body.rotation.y = facing
@@ -2258,19 +2608,26 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     // boards: load when a zone is coming up, pop in when she is near
     for (let i = 0; i < boards.length; i++) {
       const b = boards[i]
-      const d = Math.abs(b.g.position.x - x)
+      const ahead = b.g.position.x - x
+      const d = Math.abs(ahead)
       if (!b.loaded && d < L * 1.9) loadBoard(b)
-      const near = d < NEAR
+      // pov sees a long way down the path, and folds a board away once she has walked past it
+      const near = pov ? ahead > -2.4 && ahead < 31 : d < NEAR
       b.a = clamp(b.a + (near ? dt / 0.55 : -dt / 0.3), -b.delay, 1)
       const a = clamp(b.a, 0, 1)
       b.g.visible = a > 0
-      b.g.scale.setScalar(Math.max(0.001, near ? backOut(a) : a))
+      b.g.scale.setScalar(Math.max(0.001, (near ? backOut(a) : a) * b.size))
       if (b.g.visible) {
         // float, and turn to look at her as she walks past
         const bob = still ? 0 : Math.sin(now / 900 + b.phase) * 0.09
         b.panel.position.y = b.baseY + bob
         b.shadow.material.opacity = 0.14
-        const want = clamp(Math.atan2(x - b.g.position.x, -b.g.position.z), -0.55, 0.55)
+        // turn toward whoever is looking: Maru in the side view, the camera in pov
+        const eyeX = pov ? x - POV_BACK : x
+        const bx = b.g.position.x
+        let off = Math.atan2(eyeX - bx, -(b.g.position.z + bendAt(bx) - bendAt(eyeX))) - b.base
+        off = Math.atan2(Math.sin(off), Math.cos(off))
+        const want = b.base + clamp(off, -b.swing, b.swing)
         b.turn += (want - b.turn) * (1 - Math.exp(-dt * 5))
         b.panel.rotation.y = b.turn
       }
@@ -2279,12 +2636,26 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     for (let i = 0; i < sceneryTick.length; i++) sceneryTick[i](dt, x, now)
 
     camX += (x + 1.2 - camX) * (1 - Math.exp(-dt * 4))
-    if (portrait) {
-      camera.position.set(camX, 8.5, 22)
+    if (pov) {
+      // follow her down the middle of the path, a little above head height
+      const mx = camX - 1.2
+      const camAt = mx - (portrait ? POV_BACK + 3.4 : POV_BACK)
+      camera.position.set(camAt, portrait ? 4.5 : 3.2, bendAt(camAt))
+      camera.lookAt(mx + 6, 1.5, bendAt(mx + 6))
     } else {
-      camera.position.set(camX, 5.8, 14)
+      if (portrait) {
+        camera.position.set(camX, 8.5, 22)
+      } else {
+        camera.position.set(camX, 5.8, 14)
+      }
+      camera.lookAt(camX, 1.9, -1.5)
     }
-    camera.lookAt(camX, 1.9, -1.5)
+    if (onAnchor) {
+      // where her head is on screen, so the page can pin a speech bubble above it
+      camera.updateMatrixWorld()
+      anchor.set(x, maru.position.y + body.position.y + S * 0.95, bendAt(x)).project(camera)
+      onAnchor((anchor.x * 0.5 + 0.5) * window.innerWidth, (-anchor.y * 0.5 + 0.5) * window.innerHeight)
+    }
 
     const zi = clamp(Math.floor(x / L), 0, N - 1)
     if (zi !== shownZone) {
@@ -2293,6 +2664,7 @@ export function createWalk(canvas, ZONES, { onZone, onOpen, scrollStart, tools =
     }
     renderer.render(scene, camera)
   }
+  bendScene()
   raf = requestAnimationFrame(frame)
 
   return {
